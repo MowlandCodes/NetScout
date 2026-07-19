@@ -14,6 +14,10 @@
 .cxx
 local.properties
 
+# Agent-based files
+AGENTS.md
+graphify-out
+
 # Latex Build Artifacts
 *.aux
 *.bbl
