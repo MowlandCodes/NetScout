@@ -1,0 +1,91 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=25mm]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{booktabs}
+
+\definecolor{cyberblue}{RGB}{20, 80, 140}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=cyberblue,
+    urlcolor=cyberblue,
+}
+
+\titleformat{\section}{\large\bfseries\color{cyberblue}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{cyberblue}}{\thesubsection}{1em}{}
+
+\begin{document}
+
+\begin{center}
+    \large\textbf{PROPOSAL RENCANA PROYEK AKHIR (FINAL PROJECT)}\\
+    \large\textbf{PEMBUATAN APLIKASI ANDROID}\\
+    \vspace{1.5em}
+    \Large\textbf{\color{cyberblue}NetScout: Mobile Network Reconnaissance dan Vulnerability Auditor Berbasis Android}\\
+    \vspace{2em}
+
+    \normalsize
+    \textbf{Disusun Oleh:}\\
+    \vspace{0.5em}
+    M. Faridh Maulana \\
+    NIM: 452024611065 \\
+    Kelas: TI-5 A2 \\
+    \vspace{1.5em}
+    \textbf{Program Studi Teknik Informatika}\\
+    \textbf{Universitas Darussalam Gontor}\\
+    \textbf{2026}
+\end{center}
+
+\vspace{2em}
+\hrule
+\vspace{1.5em}
+
+\section{Judul \& Latar Belakang}
+
+\subsection{Nama Aplikasi}
+Aplikasi ini diberi nama \textbf{NetScout}.
+
+\subsection{Latar Belakang dan Masalah yang Diselesaikan}
+
+Proses pemindaian jaringan (\textit{network scanning}) dan audit keamanan awal (\textit{vulnerability assessment}) merupakan prosedur wajib bagi seorang \textit{Network Administrator} maupun \textit{Security Auditor}. Kendala utama di lapangan saat ini adalah mobilitas; perangkat lunak audit konvensional seperti \textit{Nmap} atau \textit{Nikto} membutuhkan perangkat laptop untuk beroperasi secara optimal. Hal ini kurang efisien jika praktisi perlu melakukan inspeksi taktis secara cepat di area infrastruktur yang luas.
+
+Di sisi lain, mayoritas aplikasi pemindai jaringan yang tersedia di Google Play Store saat ini bersifat generik. Aplikasi tersebut hanya mampu mendeteksi IP \textit{address} yang aktif tanpa memberikan analisis mendalam mengenai potensi celah keamanan yang ada dari \textit{port} yang terbuka.
+
+\subsection{Solusi dan Target Pengguna}
+\textbf{NetScout} hadir sebagai solusi aplikasi Android portabel dengan batas minimum SDK API 24 (Android 7.0 Nougat). Aplikasi ini dirancang untuk mendeteksi \textit{active hosts} di jaringan lokal, melakukan \textit{port scanning} cepat, serta secara otomatis mengaudit potensi celah keamanan menggunakan integrasi REST API dari basis data kerentanan global. Target pengguna dari aplikasi ini adalah \textit{Network Administrator}, \textit{Security Auditor}, \textit{Penetration Tester}, serta mahasiswa IT yang berfokus pada bidang \textit{Cyber Security}.
+
+% --- SECTION 2: FITUR UTAMA ---
+\section{Fitur Utama (Features List)}
+Aplikasi NetScout mengimplementasikan beberapa fitur inti yang memetakan kebutuhan fungsional perkuliahan Android, antara lain:
+\begin{itemize}[label=$\bullet$, leftmargin=*]
+    \item \textbf{Authentication \& Secure Storage:} Sistem autentikasi lokal terenkripsi untuk mengamankan riwayat data hasil pemindaian agar tidak disalahgunakan oleh pihak ketiga.
+    \item \textbf{Local Subnet Scanner (Host Discovery):} Pemindaian otomatis seluruh perangkat yang terhubung dalam satu segmen Wi-Fi menggunakan metode \textit{Ping Sweep} internal untuk mendapatkan IP dan MAC Address.
+    \item \textbf{Target Port Scanner:} Pemindaian \textit{port-port} kritis yang sering menjadi vektor serangan (seperti Port 21/FTP, 22/SSH, 80/HTTP, 443/HTTPS, dan 8080) pada IP target spesifik.
+    \item \textbf{Automated CVE Auditor:} Pencarian dan penarikan data kerentanan siber (\textit{Common Vulnerabilities and Exposures}) secara otomatis berdasarkan layanan \textit{port} yang terbuka.
+    \item \textbf{Audit History Management (CRUD):} Mekanisme manipulasi data lokal penuh yang memungkinkan pengguna menyimpan laporan scan, melihat kembali log audit, menambahkan catatan manual (\textit{remediation notes}), serta menghapus riwayat pemindaian.
+\end{itemize}
+
+% --- SECTION 3: ARSITEKTUR & KOMPONEN ANDROID ---
+\section{Arsitektur \& Komponen Android}
+Aplikasi dibangun menggunakan pola arsitektur \textbf{MVVM (Model-View-ViewModel)} demi menjaga modularitas kode. Komponen teknis Android yang diintegrasikan meliputi:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Activity \& Fragment:} Pembagian antarmuka menggunakan \textit{Fragments} (seperti \texttt{DashboardFragment} dan \texttt{HistoryFragment}) yang tertanam pada \texttt{MainActivity} untuk transisi UI yang efisien.
+    \item \textbf{Intent:} Mekanisme \textit{Explicit Intent} digunakan untuk navigasi antar halaman sekaligus melakukan \textit{data passing} (seperti \textit{string} IP Address target).
+    \textsf{\item \textbf{RecyclerView:}} Komponen utama untuk menyajikan daftar perangkat aktif dan ratusan daftar data feed CVE secara dinamis dan hemat memori.
+    \item \textbf{Room Database:} Repositori lokal berbasis SQLite yang digunakan untuk menangani proses CRUD dari data riwayat pemindaian dan catatan auditor.
+    \item \textbf{Retrofit:} \textit{HTTP Client library} yang bertanggung jawab melakukan \textit{asynchronous network request} ke API publik eksternal untuk mengambil data berformat JSON.
+    \item \textbf{Kotlin Coroutines:} Manajemen \textit{multithreading} untuk memindahkan beban komputasi \textit{network scanning} dan \textit{pinging} keluar dari \textit{Main Thread} agar UI tetap responsif.
+\end{enumerate}
+
+% --- SECTION 4: RANCANGAN ANTARMUKA ---
+\section{Rancangan Antarmuka (Wireframe/Mockup)}
+Rancangan antarmuka dibuat dalam bentuk \textit{low-fidelity wireframe} dengan skema alur sebagai berikut:
+\begin{itemize}[label=$\Rightarrow$, leftmargin=*]
+    \item \textbf{Halaman Utama (Subnet Scanner):} Menyediakan tombol \textit{"Start Scan"} dengan \texttt{RecyclerView} di bawahnya untuk menampilkan daftar perangkat yang aktif. Pojok bawah dilengkapi \textit{Floating Action Button} (FAB) untuk membuka riwayat.
+    \item \textbf{Halaman Detail Perangkat (Port Scanner):} Menampilkan informasi IP target disertai \textit{list card view} berisi status port (Open/Closed). Tersedia tombol \textit{"Audit CVE"} pada port yang terbuka.
+    \item \textbf{Halaman Laporan Audit (Vulnerability Feeds):} Menyajikan deskripsi celah keamanan hasil olahan Retrofit dari API publik, dilengkapi komponen \texttt{EditText} bagi pengguna untuk menginput catatan rekomendasi mitigasi (Fitur Update/CRUD).
+\end{itemize}
+
+\end{document}
