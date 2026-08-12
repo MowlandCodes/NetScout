@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">NetScout</string>
+    <string name="consent_dialog_title">Authorized Network Use Only</string>
+    <string name="consent_dialog_message">NetScout is a network auditing tool designed exclusively for authorized network security testing. By proceeding, you confirm that you own or have explicit authorization to scan the local Wi-Fi subnet and host devices connected to it. Unauthorized network scanning may violate applicable laws and organizational policies.</string>
+    <string name="consent_dialog_accept">I Agree &amp; Understand</string>
+    <string name="consent_dialog_decline">Exit App</string>
 </resources>

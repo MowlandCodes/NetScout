@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/dashboardFragment">
+
+    <action
+        android:id="@+id/action_global_portScanFragment"
+        app:destination="@id/portScanFragment" />
+
+    <action
+        android:id="@+id/action_global_auditFragment"
+        app:destination="@id/auditFragment" />
+
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="id.my.mowlandcodes.netscout.ui.dashboard.DashboardFragment"
+        android:label="Subnet Scanner" />
+
+    <fragment
+        android:id="@+id/portScanFragment"
+        android:name="id.my.mowlandcodes.netscout.ui.portscan.PortScanFragment"
+        android:label="Target Port Scanner" />
+
+    <fragment
+        android:id="@+id/auditFragment"
+        android:name="id.my.mowlandcodes.netscout.ui.audit.AuditFragment"
+        android:label="CVE Vulnerability Audit" />
+
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="id.my.mowlandcodes.netscout.ui.history.HistoryFragment"
+        android:label="Audit History" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="id.my.mowlandcodes.netscout.ui.settings.SettingsFragment"
+        android:label="Settings" />
+
+</navigation>
