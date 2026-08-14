@@ -8,6 +8,7 @@ import id.my.mowlandcodes.netscout.data.repository.AuditRepository
 import id.my.mowlandcodes.netscout.data.scanner.PortResult
 import id.my.mowlandcodes.netscout.data.scanner.PortScanProgress
 import id.my.mowlandcodes.netscout.data.scanner.PortScannerEngine
+import id.my.mowlandcodes.netscout.data.scanner.TargetPort
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +41,9 @@ class PortScanViewModel @JvmOverloads constructor(
     private val _targetIp = MutableStateFlow<String?>(null)
     val targetIp: StateFlow<String?> = _targetIp.asStateFlow()
 
+    private val _targetPorts = MutableStateFlow<List<TargetPort>>(PortScannerEngine.DEFAULT_TARGET_PORTS)
+    val targetPorts: StateFlow<List<TargetPort>> = _targetPorts.asStateFlow()
+
     private var scanJob: Job? = null
 
     fun setTargetIp(ip: String) {
@@ -49,6 +53,18 @@ class PortScanViewModel @JvmOverloads constructor(
         }
     }
 
+    fun setCustomPorts(customPorts: List<TargetPort>) {
+        if (customPorts.isNotEmpty()) {
+            _targetPorts.value = customPorts
+            startScan()
+        }
+    }
+
+    fun resetToDefaultPorts() {
+        _targetPorts.value = PortScannerEngine.DEFAULT_TARGET_PORTS
+        startScan()
+    }
+
     fun startScan() {
         val ip = _targetIp.value ?: return
         if (ip.isBlank()) {
@@ -56,12 +72,18 @@ class PortScanViewModel @JvmOverloads constructor(
             return
         }
 
+        val portsToScan = _targetPorts.value
+        if (portsToScan.isEmpty()) {
+            _uiState.value = PortScanUiState.Error("No target ports configured.")
+            return
+        }
+
         scanJob?.cancel()
         val currentResults = mutableListOf<PortResult>()
 
         scanJob = viewModelScope.launch {
-            _uiState.value = PortScanUiState.Scanning(0, PortScannerEngine.DEFAULT_TARGET_PORTS.size, emptyList())
-            scannerEngine.scanPorts(ip).collect { progress ->
+            _uiState.value = PortScanUiState.Scanning(0, portsToScan.size, emptyList())
+            scannerEngine.scanPorts(ip, portsToScan).collect { progress ->
                 when (progress) {
                     is PortScanProgress.Progress -> {
                         currentResults.add(progress.result)

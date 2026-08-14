@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import id.my.mowlandcodes.netscout.R
 import id.my.mowlandcodes.netscout.data.scanner.PortStatus
 import id.my.mowlandcodes.netscout.databinding.FragmentPortScanBinding
+import id.my.mowlandcodes.netscout.util.PortParserUtils
 import kotlinx.coroutines.launch
 
 class PortScanFragment : Fragment() {
@@ -63,6 +64,25 @@ class PortScanFragment : Fragment() {
         binding.btnRescanPorts.setOnClickListener {
             viewModel.startScan()
         }
+
+        binding.btnScanCustomPorts.setOnClickListener {
+            val input = binding.etCustomPorts.text.toString().trim()
+            val parsedPorts = PortParserUtils.parsePortsInput(input)
+            if (parsedPorts.isEmpty()) {
+                Toast.makeText(
+                    requireContext(),
+                    "Please enter valid port numbers or ranges (1-65535).",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                viewModel.setCustomPorts(parsedPorts)
+            }
+        }
+
+        binding.btnResetDefaultPorts.setOnClickListener {
+            binding.etCustomPorts.setText("")
+            viewModel.resetToDefaultPorts()
+        }
     }
 
     private fun observeViewModel() {
@@ -88,7 +108,7 @@ class PortScanFragment : Fragment() {
             is PortScanUiState.Initial -> {
                 binding.progressBarPortScan.visibility = View.GONE
                 binding.tvPortScanProgressStatus.visibility = View.GONE
-                binding.btnRescanPorts.isEnabled = true
+                setButtonsEnabled(true)
                 portAdapter.submitList(emptyList())
             }
             is PortScanUiState.Scanning -> {
@@ -98,7 +118,7 @@ class PortScanFragment : Fragment() {
                 binding.tvPortScanProgressStatus.visibility = View.VISIBLE
                 binding.tvPortScanProgressStatus.text = "Probing target ports... ${state.scannedCount} / ${state.totalCount}"
 
-                binding.btnRescanPorts.isEnabled = false
+                setButtonsEnabled(false)
                 portAdapter.submitList(state.currentResults)
             }
             is PortScanUiState.Success -> {
@@ -107,17 +127,23 @@ class PortScanFragment : Fragment() {
                 val openCount = state.results.count { it.status == PortStatus.OPEN }
                 binding.tvPortScanProgressStatus.text = "Port scan complete. $openCount / ${state.results.size} ports open."
 
-                binding.btnRescanPorts.isEnabled = true
+                setButtonsEnabled(true)
                 portAdapter.submitList(state.results)
             }
             is PortScanUiState.Error -> {
                 binding.progressBarPortScan.visibility = View.GONE
                 binding.tvPortScanProgressStatus.visibility = View.GONE
-                binding.btnRescanPorts.isEnabled = true
+                setButtonsEnabled(true)
 
                 Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    private fun setButtonsEnabled(enabled: Boolean) {
+        binding.btnRescanPorts.isEnabled = enabled
+        binding.btnScanCustomPorts.isEnabled = enabled
+        binding.btnResetDefaultPorts.isEnabled = enabled
     }
 
     override fun onDestroyView() {

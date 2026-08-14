@@ -36,6 +36,48 @@
                 android:textSize="14sp"
                 tools:text="Target IP: 192.168.1.1" />
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/inputLayoutCustomPorts"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:hint="Custom ports (e.g. 22, 80, 3306, 8080-8085)">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCustomPorts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:singleLine="true" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScanCustomPorts"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:text="Scan Custom" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnResetDefaultPorts"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:text="Reset Defaults" />
+
+            </LinearLayout>
+
             <ProgressBar
                 android:id="@+id/progressBarPortScan"
                 style="?android:attr/progressBarStyleHorizontal"
@@ -43,8 +85,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:visibility="gone"
-                tools:progress="3"
                 tools:max="5"
+                tools:progress="3"
                 tools:visibility="visible" />
 
             <TextView
@@ -60,10 +102,11 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRescanPorts"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Rescan Target Ports" />
+                android:layout_marginTop="4dp"
+                android:text="Rescan Current Ports" />
 
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
