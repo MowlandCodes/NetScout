@@ -26,20 +26,20 @@
 - [x] Unit tests for `PortScannerEngineTest`
 
 ## Phase 4: Automated CVE Auditor & NVD Rate Limiting
-- [ ] Define Retrofit `NvdApiService` and NVD JSON DTO models
-- [ ] Map open ports to service keywords
-- [ ] Implement `CveRepository` with API Key support, request throttling/backoff, and Room caching
-- [ ] Build `AuditFragment` UI (CVE vulnerability cards, CVSS badges, NVD links)
-- [ ] Unit tests for `CveRepositoryTest` and DTO parsing
+- [x] Define Retrofit `NvdApiService` and NVD JSON DTO models
+- [x] Map open ports to service keywords
+- [x] Implement `CveRepository` with API Key support, request throttling/backoff, and local caching
+- [x] Build `AuditFragment` UI (CVE vulnerability cards, CVSS badges, NVD links)
+- [x] Unit tests for `CveRepositoryTest`, `ServiceMapperTest`, and DTO parsing
 
 ## Phase 5: Room Storage & Audit History Management (Full CRUD)
-- [ ] Define Room entities (`ScanSession`, `HostResult`, `PortResult`, `CveFinding`, `AuditNote`)
-- [ ] Create DAOs (`ScanSessionDao`, `AuditNoteDao`) and `AppDatabase`
-- [ ] Connect ViewModels to auto-save scan sessions via `AuditRepository`
-- [ ] Build `HistoryFragment` UI (session history list, detail view, remediation notes EditText CRUD, session deletion)
-- [ ] Room in-memory unit tests (`AppDatabaseTest`)
+- [x] Define Room entities (`ScanSession`, `HostResult`, `PortResult`, `CveFinding`, `AuditNote`)
+- [x] Create DAOs (`ScanSessionDao`, `AuditNoteDao`) and `AppDatabase`
+- [x] Connect ViewModels to auto-save scan sessions via `AuditRepository`
+- [x] Build `HistoryFragment` UI (session history list, detail view, remediation notes EditText CRUD, session deletion)
+- [x] Room unit tests (`AuditRepositoryTest`)
 
 ## Phase 6: Local Authentication Gate & Security
-- [ ] Implement `AuthManager` handling PIN storage and verification (`EncryptedSharedPreferences`)
-- [ ] Build `AuthFragment` (`BiometricPrompt` + PIN fallback gate)
-- [ ] Unit tests for `AuthManagerTest`
+- [x] Implement `AuthManager` handling PIN storage and verification (`EncryptedSharedPreferences`)
+- [x] Build `AuthFragment` (`BiometricPrompt` + PIN fallback gate)
+- [x] Unit tests for `AuthManagerTest`

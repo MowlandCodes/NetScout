@@ -3,6 +3,8 @@ package id.my.mowlandcodes.netscout.ui.dashboard
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import id.my.mowlandcodes.netscout.data.local.AppDatabase
+import id.my.mowlandcodes.netscout.data.repository.AuditRepository
 import id.my.mowlandcodes.netscout.data.scanner.DiscoveredHost
 import id.my.mowlandcodes.netscout.data.scanner.ScanProgress
 import id.my.mowlandcodes.netscout.data.scanner.SubnetScannerEngine
@@ -26,7 +28,11 @@ sealed class DashboardUiState {
 
 class DashboardViewModel @JvmOverloads constructor(
     application: Application,
-    private val scannerEngine: SubnetScannerEngine = SubnetScannerEngine()
+    private val scannerEngine: SubnetScannerEngine = SubnetScannerEngine(),
+    private val auditRepository: AuditRepository = AuditRepository(
+        AppDatabase.getInstance(application).scanSessionDao(),
+        AppDatabase.getInstance(application).auditNoteDao()
+    )
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Initial)
@@ -78,6 +84,8 @@ class DashboardViewModel @JvmOverloads constructor(
                     }
                     is ScanProgress.Finished -> {
                         _uiState.value = DashboardUiState.Success(progress.discoveredHosts)
+                        val subnetLabel = if (range.isNotEmpty()) "${range.first()}/24" else ip
+                        auditRepository.saveSubnetScanSession(subnetLabel, progress.discoveredHosts)
                     }
                 }
             }

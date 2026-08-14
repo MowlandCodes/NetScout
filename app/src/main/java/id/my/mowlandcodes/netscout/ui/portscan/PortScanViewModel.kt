@@ -3,6 +3,8 @@ package id.my.mowlandcodes.netscout.ui.portscan
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import id.my.mowlandcodes.netscout.data.local.AppDatabase
+import id.my.mowlandcodes.netscout.data.repository.AuditRepository
 import id.my.mowlandcodes.netscout.data.scanner.PortResult
 import id.my.mowlandcodes.netscout.data.scanner.PortScanProgress
 import id.my.mowlandcodes.netscout.data.scanner.PortScannerEngine
@@ -25,7 +27,11 @@ sealed class PortScanUiState {
 
 class PortScanViewModel @JvmOverloads constructor(
     application: Application,
-    private val scannerEngine: PortScannerEngine = PortScannerEngine()
+    private val scannerEngine: PortScannerEngine = PortScannerEngine(),
+    private val auditRepository: AuditRepository = AuditRepository(
+        AppDatabase.getInstance(application).scanSessionDao(),
+        AppDatabase.getInstance(application).auditNoteDao()
+    )
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow<PortScanUiState>(PortScanUiState.Initial)
@@ -67,13 +73,10 @@ class PortScanViewModel @JvmOverloads constructor(
                     }
                     is PortScanProgress.Finished -> {
                         _uiState.value = PortScanUiState.Success(progress.results)
+                        auditRepository.savePortScanSession(ip, progress.results)
                     }
                 }
             }
         }
-    }
-
-    private fun String?.isNull_or_blank(): Boolean {
-        return this == null || this.trim().isEmpty()
     }
 }
