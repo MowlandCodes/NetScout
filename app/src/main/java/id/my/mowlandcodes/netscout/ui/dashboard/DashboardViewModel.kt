@@ -85,7 +85,11 @@ class DashboardViewModel @JvmOverloads constructor(
                     is ScanProgress.Finished -> {
                         _uiState.value = DashboardUiState.Success(progress.discoveredHosts)
                         val subnetLabel = if (range.isNotEmpty()) "${range.first()}/24" else ip
-                        auditRepository.saveSubnetScanSession(subnetLabel, progress.discoveredHosts)
+                        try {
+                            auditRepository.saveSubnetScanSession(subnetLabel, progress.discoveredHosts)
+                        } catch (_: Exception) {
+                            // Persistence error should not crash UI
+                        }
                     }
                 }
             }

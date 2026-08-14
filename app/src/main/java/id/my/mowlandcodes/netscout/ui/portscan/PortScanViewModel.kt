@@ -95,7 +95,11 @@ class PortScanViewModel @JvmOverloads constructor(
                     }
                     is PortScanProgress.Finished -> {
                         _uiState.value = PortScanUiState.Success(progress.results)
-                        auditRepository.savePortScanSession(ip, progress.results)
+                        try {
+                            auditRepository.savePortScanSession(ip, progress.results)
+                        } catch (_: Exception) {
+                            // Persistence error should not crash UI
+                        }
                     }
                 }
             }

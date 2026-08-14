@@ -13,6 +13,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import id.my.mowlandcodes.netscout.R
+import id.my.mowlandcodes.netscout.data.scanner.DiscoveredHost
 import id.my.mowlandcodes.netscout.databinding.FragmentDashboardBinding
 import id.my.mowlandcodes.netscout.util.NetworkUtils
 import kotlinx.coroutines.launch
@@ -46,7 +47,9 @@ class DashboardFragment : Fragment() {
             val bundle = Bundle().apply {
                 putString("targetIp", host.ipAddress)
             }
-            findNavController().navigate(R.id.action_global_portScanFragment, bundle)
+            if (findNavController().currentDestination?.id == R.id.dashboardFragment) {
+                findNavController().navigate(R.id.action_global_portScanFragment, bundle)
+            }
         }
         binding.rvDiscoveredHosts.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -96,7 +99,9 @@ class DashboardFragment : Fragment() {
                 binding.btnStartScan.text = "Start Subnet Scan"
                 binding.btnStartScan.isEnabled = true
                 binding.tvEmptyState.visibility = View.VISIBLE
-                hostAdapter.submitList(emptyList())
+                if (::hostAdapter.isInitialized) {
+                    hostAdapter.submitList(emptyList())
+                }
             }
             is DashboardUiState.Scanning -> {
                 binding.progressBarScan.visibility = View.VISIBLE
@@ -109,7 +114,9 @@ class DashboardFragment : Fragment() {
                 binding.btnStartScan.isEnabled = true
 
                 binding.tvEmptyState.visibility = if (state.foundHosts.isEmpty()) View.VISIBLE else View.GONE
-                hostAdapter.submitList(state.foundHosts)
+                if (::hostAdapter.isInitialized) {
+                    hostAdapter.submitList(state.foundHosts)
+                }
             }
             is DashboardUiState.Success -> {
                 binding.progressBarScan.visibility = View.GONE
@@ -120,7 +127,9 @@ class DashboardFragment : Fragment() {
                 binding.btnStartScan.isEnabled = true
 
                 binding.tvEmptyState.visibility = if (state.hosts.isEmpty()) View.VISIBLE else View.GONE
-                hostAdapter.submitList(state.hosts)
+                if (::hostAdapter.isInitialized) {
+                    hostAdapter.submitList(state.hosts)
+                }
             }
             is DashboardUiState.Error -> {
                 binding.progressBarScan.visibility = View.GONE

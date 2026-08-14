@@ -37,12 +37,12 @@ class PortScanFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val targetIpArg = arguments?.getString("targetIp") ?: "127.0.0.1"
-        viewModel.setTargetIp(targetIpArg)
-
         setupRecyclerView()
         setupListeners()
         observeViewModel()
+
+        val targetIpArg = arguments?.getString("targetIp") ?: "127.0.0.1"
+        viewModel.setTargetIp(targetIpArg)
     }
 
     private fun setupRecyclerView() {
@@ -52,7 +52,9 @@ class PortScanFragment : Fragment() {
                 putInt("portNumber", portResult.port)
                 putString("targetIp", viewModel.targetIp.value)
             }
-            findNavController().navigate(R.id.action_global_auditFragment, bundle)
+            if (findNavController().currentDestination?.id == R.id.portScanFragment) {
+                findNavController().navigate(R.id.action_global_auditFragment, bundle)
+            }
         }
         binding.rvPortResults.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -109,7 +111,9 @@ class PortScanFragment : Fragment() {
                 binding.progressBarPortScan.visibility = View.GONE
                 binding.tvPortScanProgressStatus.visibility = View.GONE
                 setButtonsEnabled(true)
-                portAdapter.submitList(emptyList())
+                if (::portAdapter.isInitialized) {
+                    portAdapter.submitList(emptyList())
+                }
             }
             is PortScanUiState.Scanning -> {
                 binding.progressBarPortScan.visibility = View.VISIBLE
@@ -119,7 +123,9 @@ class PortScanFragment : Fragment() {
                 binding.tvPortScanProgressStatus.text = "Probing target ports... ${state.scannedCount} / ${state.totalCount}"
 
                 setButtonsEnabled(false)
-                portAdapter.submitList(state.currentResults)
+                if (::portAdapter.isInitialized) {
+                    portAdapter.submitList(state.currentResults)
+                }
             }
             is PortScanUiState.Success -> {
                 binding.progressBarPortScan.visibility = View.GONE
@@ -128,7 +134,9 @@ class PortScanFragment : Fragment() {
                 binding.tvPortScanProgressStatus.text = "Port scan complete. $openCount / ${state.results.size} ports open."
 
                 setButtonsEnabled(true)
-                portAdapter.submitList(state.results)
+                if (::portAdapter.isInitialized) {
+                    portAdapter.submitList(state.results)
+                }
             }
             is PortScanUiState.Error -> {
                 binding.progressBarPortScan.visibility = View.GONE
